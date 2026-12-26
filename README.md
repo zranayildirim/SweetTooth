@@ -2,7 +2,7 @@
 
 A candy-themed 3D survival arcade game made in Unity (C#) where you play a living tooth armed with a toothbrush. Fight off waves of unhealthy food, eat healthy food to restore your health, and defeat the Candy King.
 
-> **Status:** Final version of our group project, made by a team of 3 for the Digital Game Development and Application Fundamentals class at Üsküdar University. Any updates after this version are made by me individually.
+> **Status:** Final version of our group project, made by a team of 3 in 2025 for the Digital Game Development and Application Fundamentals class at Üsküdar University. Any updates after this version are made by me individually.
 
 ## Features
 
