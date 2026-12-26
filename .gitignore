@@ -1,0 +1,67 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE files (Unity regenerates these)
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Builds and crash reports
+*.apk
+*.aab
+*.app
+*.unitypackage
+sysinfo.txt
+crashlytics-build.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Third-party assets: not ours to redistribute in a public repository.
+# See "Assets and credits" in README.md for where to get them.
+# ---------------------------------------------------------------------------
+/Assets/AddOns/
+/Assets/AddOns.meta
+/Assets/Food Pack-Demo/
+/Assets/Food Pack-Demo.meta
+/Assets/Handpainted_Grass_and_Ground_Textures/
+/Assets/Handpainted_Grass_and_Ground_Textures.meta
+/Assets/LittleFriends-CartoonAnimals-Lite/
+/Assets/LittleFriends-CartoonAnimals-Lite.meta
+/Assets/MrTooth/
+/Assets/MrTooth.meta
+/Assets/Nicrom/
+/Assets/Nicrom.meta
+/Assets/SimpleFX/
+/Assets/SimpleFX.meta
+
+# Copyrighted background music
+/Assets/Audio/BGmusic.mp3
+/Assets/Audio/BGmusic.mp3.meta
+
+# Unused stock images
+/Assets/Materials/*.avif
+/Assets/Materials/*.avif.meta
