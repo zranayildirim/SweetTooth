@@ -16,6 +16,8 @@ public class HealthPickup : MonoBehaviour
         if (h == null) return;
 
         h.Heal(healAmount);
-       
+
+        PlayerController player = other.GetComponentInParent<PlayerController>();
+        if (player != null) player.CollectPickup(gameObject); // hides it until it respawns
     }
 }

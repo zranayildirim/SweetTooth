@@ -1,4 +1,5 @@
 ﻿﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.AI; // NavMesh.SamplePosition için
@@ -34,6 +35,7 @@ public class WaveSpawner : MonoBehaviour
 
     [Header("Spawn Points")]
     public Transform[] spawnPoints;
+    public float minSpawnDistance = 12f; // keep new enemies away from the player
 
     [Header("Boss Dialogue UI")]
     public GameObject bossDialoguePanel;
@@ -54,7 +56,9 @@ public class WaveSpawner : MonoBehaviour
     private Transform playerTransform;
     private int currentWaveIndex = -1;
     private bool waveRunning = false;
+    private int waveId = 0; // so spawners of an old wave do not continue in the next one
     private GameObject currentBoss;
+    private readonly List<GameObject> aliveEnemies = new List<GameObject>();
 
     private void UpdateWaveUI(string label, float timeLeft)
     {
@@ -69,8 +73,10 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    void Start()
+    IEnumerator Start()
     {
+        if (bossDialoguePanel != null) bossDialoguePanel.SetActive(false);
+
         // Spawn points yoksa otomatik bulmayı dene
         if (spawnPoints == null || spawnPoints.Length == 0)
         {
@@ -93,6 +99,10 @@ public class WaveSpawner : MonoBehaviour
                 if (p != null) playerTransform = p.transform;
             }
         }
+
+        // Wait until Play is pressed
+        while (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
+            yield return null;
 
         // İlk dalgayı başlat
         StartNextWave();
@@ -118,6 +128,7 @@ public class WaveSpawner : MonoBehaviour
     private IEnumerator RunWave(Wave wave)
     {
         waveRunning = true;
+        waveId++;
 
         // Bu dalganın 3 enemy tipini spawn etmeye başla
         StartCoroutine(SpawnEnemyType(wave.cane));
@@ -141,14 +152,44 @@ public class WaveSpawner : MonoBehaviour
         StartNextWave();
     }
 
+    // Random spawn point that is not next to the player (or the farthest one if all are close)
+    private Vector3 PickSpawnPoint()
+    {
+        Vector3 farthest = spawnPoints[0].position;
+        if (playerTransform == null) return spawnPoints[Random.Range(0, spawnPoints.Length)].position;
+
+        float farthestDistance = -1f;
+        Vector3 chosen = farthest;
+        int safeCount = 0;
+
+        foreach (Transform point in spawnPoints)
+        {
+            float distance = Vector3.Distance(point.position, playerTransform.position);
+            if (distance > farthestDistance)
+            {
+                farthestDistance = distance;
+                farthest = point.position;
+            }
+
+            if (distance >= minSpawnDistance)
+            {
+                safeCount++;
+                if (Random.Range(0, safeCount) == 0) chosen = point.position;
+            }
+        }
+
+        return safeCount > 0 ? chosen : farthest;
+    }
+
     private IEnumerator SpawnEnemyType(EnemyType type)
     {
         if (type.prefab == null) yield break;
         if (spawnPoints == null || spawnPoints.Length == 0) yield break;
 
-        while (waveRunning)
+        int id = waveId;
+        while (waveRunning && id == waveId)
         {
-            Vector3 pos = spawnPoints[Random.Range(0, spawnPoints.Length)].position;
+            Vector3 pos = PickSpawnPoint();
             Quaternion rot = Quaternion.identity;
 
             // NavMesh’e snap (klonlar mavi alanın dışına doğmasın)
@@ -161,6 +202,7 @@ public class WaveSpawner : MonoBehaviour
             }
 
             GameObject enemy = Instantiate(type.prefab, pos, rot);
+            aliveEnemies.Add(enemy);
 
             // Enemy movement target ver (varsa)
             EnemyMovement em = enemy.GetComponent<EnemyMovement>();
@@ -173,36 +215,32 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
+    // Dialogue -> minions -> dialogue -> Candy King
     private IEnumerator BossSequence()
     {
-        // Boss dialogue
-        if (bossDialoguePanel != null && bossDialogueText != null)
-        {
-            bossDialoguePanel.SetActive(true);
-            bossDialogueText.text = "Candy King: Now you made me mad!";
-            yield return new WaitForSeconds(bossDialogueDuration);
-            bossDialoguePanel.SetActive(false);
-        }
+        yield return StartCoroutine(ShowBossDialogue("Candy King: Now you made me mad! Minions, get him!"));
 
-        // Spawn boss
-        if (candyKingPrefab != null && candyKingSpawnPoint != null)
-        {
-            currentBoss = Instantiate(candyKingPrefab, candyKingSpawnPoint.position, candyKingSpawnPoint.rotation);
-        }
-
-        // Boss minion phase
         yield return StartCoroutine(RunBossMinionPhase());
 
-        // Buradan sonra: boss damage açma / boss fight logic vs.
-        Debug.Log("Boss is now vulnerable (hook your logic here).");
-        if (GameManager.Instance != null)
-        GameManager.Instance.bossCanBeDamaged = true;
+        yield return StartCoroutine(ShowBossDialogue("Candy King: I'll deal with you myself!"));
 
+        SpawnBoss();
+    }
+
+    private IEnumerator ShowBossDialogue(string line)
+    {
+        if (bossDialoguePanel == null || bossDialogueText == null) yield break;
+
+        bossDialogueText.text = line;
+        bossDialoguePanel.SetActive(true);
+        yield return new WaitForSeconds(bossDialogueDuration);
+        bossDialoguePanel.SetActive(false);
     }
 
     private IEnumerator RunBossMinionPhase()
     {
         waveRunning = true;
+        waveId++;
 
         // Boss minion wave spawn
         StartCoroutine(SpawnEnemyType(bossMinionWave.cane));
@@ -217,9 +255,42 @@ public class WaveSpawner : MonoBehaviour
             timer -= Time.deltaTime;
             yield return null;
         }
-        UpdateWaveUI("Boss Minions", 0f);
 
         waveRunning = false;
-        Debug.Log("Boss minion phase over. Player can focus on Candy King now.");
+
+        // No more minions spawn now, but every enemy has to be defeated before the boss comes
+        while (CountAliveEnemies() > 0)
+        {
+            if (waveTimerText != null) waveTimerText.text = CountAliveEnemies() + " left";
+            yield return null;
+        }
+
+        if (waveTimerText != null) waveTimerText.text = "";
+    }
+
+    private int CountAliveEnemies()
+    {
+        aliveEnemies.RemoveAll(enemy => enemy == null);
+        return aliveEnemies.Count;
+    }
+
+    private void SpawnBoss()
+    {
+        if (candyKingPrefab == null || candyKingSpawnPoint == null) return;
+
+        // Do not drop the boss on top of the player
+        Vector3 pos = candyKingSpawnPoint.position;
+        if (playerTransform != null && spawnPoints != null && spawnPoints.Length > 0
+            && Vector3.Distance(pos, playerTransform.position) < minSpawnDistance)
+        {
+            pos = PickSpawnPoint();
+        }
+
+        if (NavMesh.SamplePosition(pos, out NavMeshHit hit, navMeshMaxDistance, NavMesh.AllAreas))
+            pos = hit.position;
+
+        if (waveNameText != null) waveNameText.text = "Candy King";
+        if (GameManager.Instance != null) GameManager.Instance.bossCanBeDamaged = true;
+        currentBoss = Instantiate(candyKingPrefab, pos, candyKingSpawnPoint.rotation);
     }
 }

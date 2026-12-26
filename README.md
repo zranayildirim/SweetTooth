@@ -2,7 +2,7 @@
 
 A candy-themed 3D survival arcade game made in Unity (C#) where you play a living tooth armed with a toothbrush. Fight off waves of unhealthy food, eat healthy food to restore your health, and defeat the Candy King.
 
-> **Status:** Final version of our group project, made by a team of 3 for the Digital Game Development and Application Fundamentals class at Üsküdar University. Any updates after this version are made by me individually.
+> **Status:** Group project made by a team of 3 in 2025 for the Digital Game Development and Application Fundamentals class at Üsküdar University. The first commit is our final team version. Any updates after it are made by me individually.
 
 ## Features
 
@@ -11,8 +11,8 @@ A candy-themed 3D survival arcade game made in Unity (C#) where you play a livin
 - Three enemy types: cheesecake, hotdog and strawberry cake
 - Enemies that find and chase the player using NavMesh
 - Healthy food pickups that restore health
-- Candy King boss with an intro dialogue and a minion wave; he can only be damaged once the minion wave ends
-- Main menu, health display, wave timer, and win and lose screens
+- Boss stage where the Candy King sends his minions first, then appears and chases the player once they are all defeated
+- Main menu, health display, wave timer, win and lose screens, and replay
 
 ## My contributions
 
@@ -28,11 +28,19 @@ This was a group project, so not everything here is my work. I mainly worked on:
 
 The health system, health pickups and health display were originally developed by my teammate. I integrated and extended them to work with the waves, combat and boss.
 
-## Known issues
+## Updates after the group project
 
-- Enemies start spawning while the main menu is still open
-- The replay button is not reachable after winning or losing
-- The wave timer can be off-screen at some window sizes
+- The game now waits for Play instead of running behind the main menu
+- Replay works after winning or losing
+- Reworked the boss stage: the Candy King only appears after all minions are defeated, then chases the player and can be hit properly
+- Enemies no longer spawn next to the player
+- Fixed jumping in mid-air, contact damage, and the wave name and timer display
+- Each swing now hits an enemy only once, and the Candy King takes 5 hits
+- The volume slider in the settings menu now works, and the unused light option is gone
+- Food pickups come back 30 seconds after being used
+- Enemies only hurt the player when they actually touch
+- Sound effects are quieter
+- Replaced the copyrighted background music with a free track
 
 ## Built with
 
@@ -54,6 +62,7 @@ The 3D models and most of the art are third-party assets, not made by us:
 - [Simple FX - Cartoon Particles](https://assetstore.unity.com/packages/vfx/particles/simple-fx-cartoon-particles-67834) by Synty Studios: particle effects
 - ["Chewing, Carrot, A.wav"](https://freesound.org/s/412068/) by InspectorJ on Freesound, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - ["arrow_damage.wav"](https://freesound.org/s/161098/) by braqoon on Freesound, CC0
+- ["Cat caffe"](https://opengameart.org/content/lofi-compilation) by TAD on OpenGameArt, CC0: background music
 
 The class version used "NOT CUTE ANYMORE" by ILLIT as background music. The song belongs to its owners and is not included in this repository.
 

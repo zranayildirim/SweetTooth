@@ -21,6 +21,8 @@ public class PlayerMelee : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             Attack();
     }

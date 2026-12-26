@@ -7,7 +7,6 @@ TagManager:
   - PickUp
   - Enemy
   - ekmek
-  - Player
   layers:
   - Default
   - TransparentFX

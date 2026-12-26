@@ -6,7 +6,8 @@ public class SwordDamage : MonoBehaviour
     public int damage = 25;
     public string enemyTag = "Enemy";
 
-    private HashSet<Collider> hitSet = new HashSet<Collider>();
+    // Enemies can have several colliders, so track who was hit, not which collider
+    private HashSet<Health> hitSet = new HashSet<Health>();
 
     void OnEnable()
     {
@@ -18,13 +19,11 @@ public class SwordDamage : MonoBehaviour
         if (!(other.CompareTag(enemyTag) || other.transform.root.CompareTag(enemyTag)))
             return;
 
-        if (hitSet.Contains(other)) return;
-
         Health h = other.GetComponentInParent<Health>();
-        if (h == null) return;
+        if (h == null || hitSet.Contains(h)) return;
 
         h.TakeDamage(damage);
-        hitSet.Add(other);
+        hitSet.Add(h);
     }
 }
 

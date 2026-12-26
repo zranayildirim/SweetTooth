@@ -64,7 +64,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 4535295498732339125}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 5
+  m_Radius: 0.5
   m_Speed: 20
   m_Acceleration: 8
   avoidancePriority: 50
@@ -114,8 +114,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.398, y: 0.498, z: 0.4}
+  m_Center: {x: -0.01, y: 0.243, z: 0.022}
 --- !u!1001 &3822289184403605873
 PrefabInstance:
   m_ObjectHideFlags: 0
